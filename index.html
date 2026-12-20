@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Two-Country Flash Cards</title>
+<meta name="claude:search" content="Bilingual picture flash cards for children ages 1 to 10, in English plus French, Spanish, German or Italian. A grown-up enters the child's name, age and second language, then the child taps each picture card to flip it and hear the word read aloud in both languages. Winter-themed January edition with snowy night colors, candy-stripe borders and big rounded cards, like a language-learning flash card app.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700&family=Fredoka:wght@600&display=swap">
+<style>
+:root{--wall:#173462;--deep:#0a1530;--a:#d63a43;--b:#1f7a4f;--c:#e9b33c;--d:#3d7fc4;--gold:#f3c552;--cream:#fff6e5;--snow:#fbfdff;--ink:#2a1a14;--muted:#5a5050;--display:"Fredoka","Baloo 2",system-ui,sans-serif;--round:"Baloo 2","Trebuchet MS",system-ui,sans-serif;--body:"Nunito","Segoe UI",system-ui,sans-serif;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0;min-height:100%}
+body{background:radial-gradient(circle,rgba(243,197,82,.12) 0 2px,transparent 3px) 0 0/46px 46px,linear-gradient(180deg,var(--wall),var(--deep)) fixed,var(--wall);color:var(--snow);font:16px/1.5 var(--body);overflow-x:clip;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+button{touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="sky" aria-hidden="true" style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0"></canvas>
+
+<style>
+.wrap{position:relative;z-index:1;max-width:720px;margin:0 auto;padding:10px max(16px,env(safe-area-inset-right,0px)) 40px max(16px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:14px}
+.tools{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.gear{font:700 15px var(--body);color:var(--snow);background:rgba(0,0,0,.28);border:0;border-radius:999px;padding:10px 16px;min-height:44px;cursor:pointer}
+.pill{font:800 15px var(--round);color:var(--ink);background:var(--gold);border-radius:999px;padding:6px 14px}
+header{text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px}
+h1{font:600 clamp(2rem,8vw,3.2rem)/1.05 var(--display);margin:0;color:var(--gold);text-shadow:0 3px 0 rgba(0,0,0,.35),0 0 24px rgba(243,197,82,.35);text-wrap:balance}
+.hello{margin:0;font:700 1.1rem var(--body);color:#e6eefc}
+</style>
+<div class="wrap">
+  <div class="tools">
+    <button class="gear" id="gearBtn" type="button">⚙️ Settings</button>
+    <span class="pill" id="edition"></span>
+  </div>
+  <header>
+    <h1 id="title">Winter Words</h1>
+    <p class="hello" id="hello">Tap a card to flip it!</p>
+  </header>
+<style>
+.months{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 8px;scrollbar-width:none}
+.months::-webkit-scrollbar{display:none}
+.months button{flex:none;font:800 .95rem var(--round);border:0;border-radius:999px;padding:8px 14px;min-height:44px;cursor:pointer;background:rgba(255,255,255,.14);color:var(--snow)}
+.months button.open{background:var(--cream);color:var(--ink)}
+.months button.on{background:var(--gold);color:var(--ink);box-shadow:0 0 0 3px #fff6}
+.months button.lock{opacity:.7}
+.upsell{margin:0;text-align:center;background:rgba(0,0,0,.28);border-radius:16px;padding:10px 14px;font-size:.95rem}
+.upsell b{color:var(--gold)}
+.closed{text-align:center;background:var(--cream);color:var(--ink);border-radius:24px;padding:28px 18px;display:flex;flex-direction:column;gap:8px;align-items:center}
+.closed .pic{font-size:4.5rem;line-height:1}
+.closed h2{font:800 1.6rem/1.1 var(--round);margin:0;color:#3a2a1a}
+.closed p{margin:0;color:var(--muted)}
+.closed a.try{text-decoration:none;display:inline-flex;align-items:center}
+.upsell a{color:var(--gold)}
+</style>
+  <div class="months" id="months" aria-label="Months"></div>
+  <p class="upsell" id="upsell" hidden></p>
+  <div class="closed" id="closed" hidden></div>
+  <div id="play">
+
+<style>
+.deck{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:16px;padding:6px 4px 14px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.deck::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;scroll-snap-align:center;perspective:1200px;display:flex;justify-content:center}
+.card{position:relative;width:min(440px,100%);aspect-ratio:3/4;border:0;padding:0;background:none;cursor:pointer;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.3,1.3,.5,1);font:inherit;color:var(--ink)}
+.card.flip{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;border-radius:28px;backface-visibility:hidden;-webkit-backface-visibility:hidden;border:10px solid transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:18px;text-align:center;box-shadow:0 20px 44px rgba(0,0,0,.45)}
+.front{background:linear-gradient(var(--cream),var(--cream)) padding-box,repeating-linear-gradient(45deg,var(--a) 0 14px,#fff 14px 28px) border-box}
+.back{transform:rotateY(180deg);background:linear-gradient(#fdf8ec,#fdf8ec) padding-box,repeating-linear-gradient(45deg,var(--l2c,var(--d)) 0 14px,#fff 14px 28px) border-box}
+.pic{font-size:clamp(6rem,34vw,10rem);line-height:1;filter:drop-shadow(0 8px 6px rgba(0,0,0,.18))}
+.card.flip .back .pic{animation:wig .6s .45s}
+@keyframes wig{30%{transform:rotate(-8deg) scale(1.08)}60%{transform:rotate(8deg) scale(1.08)}}
+.lab{font:800 .9rem var(--round);color:#7a4a1d;background:#f6ead2;border-radius:999px;padding:2px 12px;display:inline-flex;align-items:center;gap:6px}
+.word{font:800 clamp(2rem,9vw,2.9rem)/1.05 var(--round);color:#3a2a1a;margin:0;text-wrap:balance}
+.say{font-size:clamp(1rem,4.2vw,1.25rem);line-height:1.35;margin:0;color:#3a2a1a;font-weight:700;max-width:22em}
+.say.en{font-size:.95rem;font-weight:400;font-style:italic;color:var(--muted)}
+.tap{font:700 .9rem var(--body);color:var(--muted)}
+.flag{display:inline-block;width:22px;height:14px;border-radius:3px;box-shadow:0 0 0 1px rgba(0,0,0,.15);position:relative;overflow:hidden}
+.flag.us{background:repeating-linear-gradient(180deg,#b22234 0 2px,#fff 2px 4px)}
+.flag.us::before{content:"";position:absolute;left:0;top:0;width:45%;height:57%;background:#3c3b6e}
+.flag.fr{background:linear-gradient(90deg,#0055a4 33.3%,#fff 33.3% 66.6%,#ef4135 66.6%)}
+.flag.es{background:linear-gradient(180deg,#c60b1e 25%,#ffc400 25% 75%,#c60b1e 75%)}
+.flag.de{background:linear-gradient(180deg,#000 33.3%,#dd0000 33.3% 66.6%,#ffce00 66.6%)}
+.flag.it{background:linear-gradient(90deg,#009246 33.3%,#fff 33.3% 66.6%,#ce2b37 66.6%)}
+.done{position:absolute;top:10px;right:14px;font-size:1.4rem}
+.nav{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap}
+.arrow{width:52px;height:52px;border-radius:50%;border:0;background:var(--cream);color:var(--ink);font:800 1.5rem var(--round);cursor:pointer;box-shadow:0 0 0 3px var(--gold)}
+.arrow:disabled{opacity:.35;cursor:default}
+.hear{font:800 1.05rem var(--round);border:0;border-radius:999px;padding:10px 20px;min-height:48px;cursor:pointer;background:var(--gold);color:var(--ink)}
+.count{font:800 1.05rem var(--round);color:var(--snow);min-width:5.5em;text-align:center}
+.dots{display:flex;flex-wrap:wrap;justify-content:center;gap:7px}
+.dots button{width:30px;height:30px;border-radius:50%;border:0;padding:0;font-size:.95rem;cursor:pointer;background:rgba(255,255,255,.16);line-height:1}
+.dots button.seen{background:rgba(243,197,82,.35)}
+.dots button.on{box-shadow:0 0 0 3px var(--gold);background:var(--cream)}
+.foot{text-align:center;font-size:.85rem;color:#c9d6ee;margin:6px 0 0}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translate(-50%,30px);opacity:0;transition:.3s;pointer-events:none;background:var(--cream);color:var(--ink);font-weight:700;padding:12px 20px;border-radius:14px;z-index:30;text-align:center;max-width:calc(100% - 32px);box-shadow:0 0 0 3px var(--gold),0 10px 30px rgba(0,0,0,.4)}
+.toast.show{transform:translate(-50%,0);opacity:1}
+</style>
+  <div class="deck" id="deck" aria-label="Flash cards"></div>
+  <div class="nav">
+    <button class="arrow" id="prev" type="button" aria-label="Previous card">‹</button>
+    <span class="count" id="count"></span>
+    <button class="arrow" id="next" type="button" aria-label="Next card">›</button>
+  </div>
+  <div class="nav"><button class="hear" id="hearBtn" type="button">🔊 Hear it again</button></div>
+  <div class="dots" id="dots"></div>
+  </div>
+  <p class="foot" id="foot"></p>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<style>
+.setup{position:fixed;inset:0;z-index:25;background:rgba(6,12,30,.8);display:grid;place-items:center;overflow-y:auto;padding:16px}
+.setup form{color:var(--ink);width:min(520px,100%);border-radius:24px;border:9px solid transparent;background:linear-gradient(var(--cream),var(--cream)) padding-box,repeating-linear-gradient(45deg,var(--a) 0 12px,#fff 12px 24px) border-box;padding:18px clamp(16px,4vw,28px) 22px;display:flex;flex-direction:column;gap:14px}
+.setup h2{font:600 2rem/1.05 var(--display);margin:0;color:#b5262f;text-align:center}
+.lead{margin:0;text-align:center;color:var(--muted)}
+.big,legend{font:800 1.05rem var(--round);color:#3a2a1a}
+fieldset{border:0;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+input[type=text]{font:700 1.3rem var(--body);padding:10px 14px;border-radius:12px;border:2px solid #d9c6a6;background:#fff;color:var(--ink);width:100%}
+input[type=text]:focus{outline:3px solid var(--gold);border-color:var(--gold)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips label{position:relative;font:800 1.1rem var(--round);color:var(--ink)}
+.chips input{position:absolute;opacity:0}
+.chips label>span{display:grid;grid-auto-flow:column;gap:6px;place-items:center;min-width:48px;height:48px;padding:0 14px;border-radius:999px;background:#fff;border:2px solid #d9c6a6;cursor:pointer}
+.chips input:checked+span{background:var(--gold);border-color:#b8862a}
+.chips input:focus-visible+span{outline:3px solid #b5262f;outline-offset:2px}
+.hint{margin:0;font-size:.9rem;color:var(--muted)}
+.vrow{display:grid;grid-template-columns:5.5em minmax(0,1fr) auto;gap:8px;align-items:center}
+.vrow label{font:800 1rem var(--round);color:#3a2a1a}
+.vrow select{font:700 16px var(--body);padding:8px 10px;border-radius:12px;border:2px solid #d9c6a6;background:#fff;color:var(--ink);width:100%;min-height:44px}
+.try{font:800 .95rem var(--round);border:0;border-radius:999px;padding:8px 14px;min-height:44px;cursor:pointer;background:var(--gold);color:var(--ink);white-space:nowrap}
+@media (max-width:420px){.vrow{grid-template-columns:minmax(0,1fr) auto}.vrow label{grid-column:1/-1}}
+.go{font:800 1.25rem var(--round);border:0;border-radius:999px;padding:12px 24px;min-height:52px;cursor:pointer;color:var(--snow);background:#b5262f}
+.err{color:#b5262f;font-weight:700;margin:0;min-height:1.2em}
+</style>
+<div class="setup" id="unlock" hidden>
+  <form id="unlockForm" novalidate aria-labelledby="unlockTitle">
+    <h2 id="unlockTitle">Unlock your flash cards</h2>
+    <p class="lead">Type the unlock code from the PDF you downloaded from Etsy.</p>
+    <label class="big" for="codeIn">Unlock code</label>
+    <input type="text" id="codeIn" maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="JAN27-XXXX-XXXX">
+    <p class="hint">A yearly code opens a new month of cards on the 1st of every month in 2027. A monthly code opens that month's cards.</p>
+    <p class="err" id="codeErr" role="alert"></p>
+    <button class="go" type="submit">Unlock 🔑</button>
+    <button class="try" id="codeBack" type="button" hidden>Back to the cards</button>
+  </form>
+</div>
+<div class="setup" id="setup" hidden>
+  <form id="setupForm" novalidate aria-labelledby="setupTitle">
+    <h2 id="setupTitle">Let's set up the flash cards</h2>
+    <p class="lead">For a grown-up: who will play with the cards?</p>
+    <label class="big" for="nameIn">Child's first name</label>
+    <input type="text" id="nameIn" maxlength="24" autocomplete="off" placeholder="First name">
+    <fieldset><legend>Age</legend><div class="chips" id="ageChips"></div>
+      <p class="hint" id="ageHint">Ages 1–3 see single words. Ages 4–6 get short phrases. Ages 7–10 get full sentences.</p></fieldset>
+    <fieldset><legend>Second language (English is always there)</legend><div class="chips">
+      <label><input type="radio" name="l2" value="fr" checked><span><span class="flag fr"></span>Français</span></label>
+      <label><input type="radio" name="l2" value="es"><span><span class="flag es"></span>Español</span></label>
+      <label><input type="radio" name="l2" value="de"><span><span class="flag de"></span>Deutsch</span></label>
+      <label><input type="radio" name="l2" value="it"><span><span class="flag it"></span>Italiano</span></label>
+    </div><p class="hint">The front shows the picture and the English word. Tap to flip and see it in the second language.</p></fieldset>
+    <fieldset><legend>Read-aloud voices on this device</legend>
+      <div class="vrow"><label for="voiceEn">English</label><select id="voiceEn"></select><button type="button" class="try" data-l="en">▶ Try</button></div>
+      <div class="vrow"><label for="voice2" id="voice2Label">Français</label><select id="voice2"></select><button type="button" class="try" data-l="2">▶ Try</button></div>
+      <p class="hint">The most natural voice is picked automatically (★ marks the best ones). Sounds robotic? On iPhone or iPad, download an “Enhanced” or “Premium” voice in Settings › Accessibility › Spoken Content › Voices.</p></fieldset>
+    <p class="err" id="setupErr" role="alert"></p>
+    <button class="go" type="submit">Start the cards 🃏</button>
+    <button class="try" id="addCode" type="button">🔑 Add another unlock code</button>
+  </form>
+</div>
+
+<script>
+{
+const LANG = {
+  en:{name:"English",tag:"en-US",tap:"Tap to flip!"},
+  fr:{name:"Français",tag:"fr-FR",color:"#0055a4",title:"Les mots d'hiver",hi:n=>`Bonjour ${n} !`},
+  es:{name:"Español",tag:"es-ES",color:"#c60b1e",title:"Palabras de invierno",hi:n=>`¡Hola, ${n}!`},
+  de:{name:"Deutsch",tag:"de-DE",color:"#dd0000",title:"Winterwörter",hi:n=>`Hallo ${n}!`},
+  it:{name:"Italiano",tag:"it-IT",color:"#009246",title:"Parole d'inverno",hi:n=>`Ciao ${n}!`}
+};
+const KEY = "tcfc-2027";
+/* ---------- Months of 2027. Only January has cards so far; the themes after it are suggestions. ---------- */
+const MONTHS = [
+  ["Jan","January","Winter","❄️"],["Feb","February","Feelings","💛"],["Mar","March","Weather","🌦️"],
+  ["Apr","April","Animals","🐰"],["May","May","Garden and bugs","🐞"],["Jun","June","At the beach","🏖️"],
+  ["Jul","July","Food","🍉"],["Aug","August","Camping","⛺"],["Sep","September","School","🎒"],
+  ["Oct","October","Fall","🍂"],["Nov","November","Family","👨‍👩‍👧"],["Dec","December","Holidays","🎁"]
+].map(([s, n, theme, pic, cards]) => ({s, n, theme, pic, cards}));
+let C = [];
+/* ---------- Unlock codes, the same method as the Two-Country Calendar.
+   keys.json lists, for each code, that month's content key locked with the code (PBKDF2 + AES-GCM).
+   Without a real code, the month files and recordings cannot be read. ---------- */
+const enc = new TextEncoder(), dec = new TextDecoder();
+const norm = c => String(c || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, "0")).join("");
+const unb64 = t => Uint8Array.from(atob(t), c => c.charCodeAt(0));
+const edOf = m => "2027-" + String(m + 1).padStart(2, "0");
+let KEYS;
+const keysFile = () => KEYS || (KEYS = fetch("keys.json", {cache: "no-cache"}).then(r => { if (!r.ok) throw new Error("keys"); return r.json(); }));
+const codeId = async c => hex(await crypto.subtle.digest("SHA-256", enc.encode("id:" + c))).slice(0, 16);
+async function kek(c, salt) {
+  const base = await crypto.subtle.importKey("raw", enc.encode(c), "PBKDF2", false, ["deriveKey"]);
+  return crypto.subtle.deriveKey({name: "PBKDF2", salt, iterations: 150000, hash: "SHA-256"}, base, {name: "AES-GCM", length: 256}, false, ["decrypt"]);
+}
+const aes = (key, iv, ct) => crypto.subtle.decrypt({name: "AES-GCM", iv}, key, ct);
+async function openBin(key, url) {
+  const r = await fetch(url, {cache: "no-cache"}); if (!r.ok) throw new Error(url);
+  const b = new Uint8Array(await r.arrayBuffer());
+  return JSON.parse(dec.decode(await aes(key, b.slice(0, 12), b.slice(12))));
+}
+/* ACC.eds["2027-01"] = {key, via: "month" | "year"}; ACC.year = has the 2027 year pass; ACC.pending = monthly codes for months not out yet */
+let ACC = {eds: {}, year: false, pending: [], good: []};
+async function unlock(codes) {
+  const all = await keysFile(), out = {eds: {}, year: false, pending: [], good: []};
+  for (const c of codes) {
+    const id = await codeId(c), mine = all.filter(e => e.id === id);
+    if (!mine.length) continue;
+    const k = await kek(c, unb64(mine[0].s)); let ok = false;
+    for (const e of mine) {
+      try {
+        const raw = await aes(k, unb64(e.iv), unb64(e.ct)); ok = true;
+        if (e.e === "2027") out.year = true;
+        else if (e.e[0] === "p") out.pending.push(e.e.slice(1));
+        else { const via = mine.some(x => x.e === "2027") ? "year" : "month";
+          if (!out.eds[e.e] || via === "month") out.eds[e.e] = {key: await crypto.subtle.importKey("raw", raw, "AES-GCM", false, ["decrypt"]), via}; }
+      } catch (err) {}
+    }
+    if (ok) out.good.push(c);
+  }
+  return out;
+}
+function today() { const d = new Date(); return {y: d.getFullYear(), m: d.getMonth()}; }
+/* Month m (0-11): open with its monthly code, or with the year pass once the month has begun.
+   January opens right away for year-pass buyers, so a December purchase can start at once. */
+function access(m) {
+  const e = ACC.eds[edOf(m)], t = today(), begun = m === 0 || t.y > 2027 || (t.y === 2027 && t.m >= m);
+  if (e && (e.via === "month" || begun)) return "open";
+  if (ACC.year || ACC.pending.includes(edOf(m))) return "soon";
+  return "buy";
+}
+const yearly = () => ACC.year;
+const SHOP = "https://www.etsy.com/shop/BilingualCalendar";
+async function loadMonth(m) {
+  const M = MONTHS[m], e = ACC.eds[edOf(m)];
+  if (M.cards || !e || access(m) !== "open") return;
+  try { M.cards = (await openBin(e.key, `months/${edOf(m)}.bin`)).cards; } catch (err) {}
+}
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const tier = age => age <= 3 ? "w" : age <= 6 ? "p" : "s";
+
+let st = {name:"", age:0, l2:"fr", vEn:"", v2:"", i:0, m:0, codes:[], seenBy:{}};
+try { Object.assign(st, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) {}
+const hot = window.claude?.hot;
+if (hot?.data) Object.assign(st, hot.data);
+const seen = () => (st.seenBy[st.m] ||= []);
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
+hot?.snapshot?.(() => st);
+
+/* ---------- Voices ---------- */
+const form2 = () => document.querySelector('input[name=l2]:checked')?.value || "fr";
+let voices = [];
+const score = v => (/premium|enhanced|natural|neural/i.test(v.name) ? 3 : 0) + (/google/i.test(v.name) ? 2 : 0) + (v.localService ? 0 : 1);
+function forLang(code) {
+  const tag = LANG[code].tag, base = tag.slice(0, 2);
+  return voices.filter(v => v.lang.replace("_", "-").toLowerCase().startsWith(base))
+    .sort((a, b) => (b.lang.replace("_", "-") === tag) - (a.lang.replace("_", "-") === tag) || score(b) - score(a));
+}
+function fillSelect(sel, code, chosen) {
+  const list = forLang(code);
+  sel.innerHTML = list.length
+    ? list.map((v, k) => `<option value="${esc(v.name)}">${k === 0 ? "Auto: " : ""}${esc(v.name)}${score(v) >= 3 ? " ★" : ""}</option>`).join("")
+    : `<option value="">No ${esc(LANG[code].name)} voice on this device</option>`;
+  if (chosen && list.some(v => v.name === chosen)) sel.value = chosen;
+}
+function loadVoices() {
+  voices = window.speechSynthesis ? speechSynthesis.getVoices() : [];
+  fillSelect($("voiceEn"), "en", st.vEn);
+  fillSelect($("voice2"), form2(), st.v2);
+}
+if (window.speechSynthesis) { loadVoices(); speechSynthesis.onvoiceschanged = loadVoices; }
+function pickVoice(code, chosen) {
+  const list = forLang(code);
+  return list.find(v => v.name === chosen) || list[0] || null;
+}
+/* Studio recordings (Google Chirp 3 HD), same format as the calendar:
+   audio/jan-fr.json maps "fr|la neige" to a base64 MP3. A line with a recording plays it;
+   any line without one falls back to the device's own voice. */
+const REC = {};
+function loadRec(l) {
+  const ed = edOf(st.m), e = ACC.eds[ed], id = ed + "-" + l;
+  if (!e) return Promise.resolve({});
+  if (!REC[id]) REC[id] = openBin(e.key, `audio/${ed}/${l}.bin`).catch(() => ({}));
+  return REC[id];
+}
+const player = new Audio(); player.preload = "auto";
+let run = 0;
+function stopAll() { run++; try { speechSynthesis.cancel(); } catch (e) {} try { player.pause(); } catch (e) {} }
+function playClip(b64) { return new Promise(res => {
+  player.onended = () => res(true); player.onerror = () => res(false);
+  try { player.src = "data:audio/mpeg;base64," + b64; const p = player.play(); if (p) p.catch(() => res(false)); } catch (e) { res(false); } }); }
+function sayTTS(code, text) { return new Promise(res => {
+  if (!window.speechSynthesis) return res(false);
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = LANG[code].tag; u.rate = st.age && st.age <= 5 ? .8 : .9;
+  const v = pickVoice(code, code === "en" ? st.vEn : st.v2); if (v) u.voice = v;
+  const t = setTimeout(() => res(false), 8000);
+  u.onend = () => { clearTimeout(t); res(true); }; u.onerror = () => { clearTimeout(t); res(false); };
+  speechSynthesis.speak(u); }); }
+async function speak(parts) {
+  stopAll(); const me = run;
+  try { player.src = SILENT; player.play()?.catch(() => {}); } catch (e) {}   // unlock audio on iPhone while still inside the tap
+  const codes = [...new Set(parts.map(p => p[0]))];
+  const recs = Object.assign({}, ...(await Promise.all(codes.map(loadRec))));
+  for (const [code, text] of parts) {
+    if (me !== run) return;
+    const clip = recs[code + "|" + text];
+    if (!(clip && await playClip(clip))) {
+      if (!window.speechSynthesis) { toast("Read-aloud isn't available in this browser."); return; }
+      await sayTTS(code, text);
+    }
+  }
+}
+const SILENT = "data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYwLjE2LjEwMAAAAAAAAAAAAAAA//OEwAAAAAAAAAAAAEluZm8AAAAPAAAABwAAA2AAVVVVVVVVVVVVVVVVVVVxcXFxcXFxcXFxcXFxcY6Ojo6Ojo6Ojo6Ojo6Oqqqqqqqqqqqqqqqqqqqqx8fHx8fHx8fHx8fHx8fj4+Pj4+Pj4+Pj4+Pj4///////////////////AAAAAExhdmM2MC4zMQAAAAAAAAAAAAAAACQEIAAAAAAAAANgmVBi7QAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA//NExAAAAANIAAAAAExBTUUzLjEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV";
+
+/* ---------- Setup ---------- */
+$("ageChips").innerHTML = Array.from({length:10}, (_, k) =>
+  `<label><input type="radio" name="age" value="${k + 1}"><span>${k + 1}</span></label>`).join("");
+function openSetup() {
+  $("nameIn").value = st.name;
+  if (st.age) document.querySelector(`input[name=age][value="${st.age}"]`).checked = true;
+  document.querySelector(`input[name=l2][value="${st.l2}"]`).checked = true;
+  $("voice2Label").textContent = LANG[st.l2].name;
+  loadVoices();
+  $("setup").hidden = false;
+}
+document.querySelectorAll("input[name=l2]").forEach(r => r.addEventListener("change", () => {
+  $("voice2Label").textContent = LANG[form2()].name; fillSelect($("voice2"), form2(), "");
+}));
+document.querySelectorAll(".try").forEach(b => b.addEventListener("click", () => {
+  const code = b.dataset.l === "en" ? "en" : form2();
+  const keep = [st.vEn, st.v2, st.l2];
+  st.vEn = $("voiceEn").value; st.v2 = $("voice2").value; st.l2 = form2();
+  speak([[code, code === "en" ? "Hello! Let's learn some winter words." : LANG[code].title]]);
+  [st.vEn, st.v2, st.l2] = keep;
+}));
+$("setupForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const name = $("nameIn").value.trim(), age = +(document.querySelector("input[name=age]:checked")?.value || 0);
+  if (!name) { $("setupErr").textContent = "Please type the child's first name."; $("nameIn").focus(); return; }
+  if (!age) { $("setupErr").textContent = "Please pick an age."; return; }
+  $("setupErr").textContent = "";
+  const changed = form2() !== st.l2 || tier(age) !== tier(st.age || age);
+  Object.assign(st, {name, age, l2: form2(), vEn: $("voiceEn").value, v2: $("voice2").value});
+  if (changed) st.seenBy = {};
+  save(); $("setup").hidden = true; show();
+});
+$("gearBtn").addEventListener("click", openSetup);
+
+/* ---------- Deck ---------- */
+const deck = $("deck");
+async function show() { await loadMonth(st.m); render(); }
+function render() {
+  const L = LANG[st.l2], t = tier(st.age);
+  document.documentElement.style.setProperty("--l2c", L.color);
+  const M = MONTHS[st.m];
+  renderMonths();
+  $("edition").textContent = `${M.n} 2027 · ${M.theme}`;
+  $("title").textContent = st.m === 0 ? `Winter Words · ${L.title}` : `${M.theme} words`;
+  const a = access(st.m), ready = a === "open" && M.cards;
+  $("play").hidden = !ready; $("closed").hidden = !!ready;
+  if (!ready) {
+    const t = today(), started = t.y > 2027 || (t.y === 2027 && t.m >= st.m);
+    $("closed").innerHTML = `<div class="pic" aria-hidden="true">${a === "buy" ? "🛍️" : "🔒"}</div><h2>${esc(M.n)}: ${esc(M.theme)}</h2>` +
+      (a === "buy" ? `<p>The ${esc(M.n)} cards are a separate monthly edition: $6, or the whole year for $49.</p><a class="try" href="${SHOP}" target="_blank" rel="noopener">Visit our Etsy shop</a><button class="try" type="button" data-code>🔑 I have a code</button>`
+       : started ? `<p>These cards are being made. They'll appear here soon. Check back in a day or two!</p>`
+       : `<p>New cards open on ${esc(M.n)} 1. One month at a time, so there's time to learn every word.</p>`);
+    $("foot").textContent = "Developed in Claude";
+    return;
+  }
+  $("foot").textContent = `${M.n} edition · ${C.length} ${M.theme.toLowerCase()} cards · Developed in Claude`;
+  $("hello").textContent = `${L.hi(st.name)} Hi ${st.name}! Tap a card to flip it.`;
+  C = M.cards;
+  deck.innerHTML = C.map((c, k) => {
+    const en = c.en, two = c[st.l2];
+    const extra = t === "w" ? "" :
+      `<p class="say" lang="${st.l2}">${esc(two[t])}</p><p class="say en" lang="en">${esc(en[t])}</p>`;
+    return `<div class="slide" data-k="${k}"><div class="card" role="button" tabindex="0" data-k="${k}" aria-label="Card ${k + 1}: ${esc(en.w)}. Tap to flip.">
+      <div class="face front"><span class="done" aria-hidden="true">${seen().includes(k) ? "⭐" : ""}</span>
+        <div class="pic" aria-hidden="true">${c.pic}</div>
+        <span class="lab"><span class="flag us"></span>English</span>
+        <p class="word" lang="en">${esc(en.w)}</p>
+        <span class="tap">👆 Tap to flip!</span></div>
+      <div class="face back">
+        <div class="pic" aria-hidden="true" style="font-size:clamp(3.5rem,18vw,5.5rem)">${c.pic}</div>
+        <span class="lab"><span class="flag ${st.l2}"></span>${esc(L.name)}</span>
+        <p class="word" lang="${st.l2}">${esc(two.w)}</p>${extra}</div>
+    </div></div>`;
+  }).join("");
+  $("dots").innerHTML = C.map((c, k) =>
+    `<button type="button" data-k="${k}" aria-label="Go to card ${k + 1}">${c.pic}</button>`).join("");
+  requestAnimationFrame(() => go(st.i || 0, "auto"));
+}
+function renderMonths() {
+  $("months").innerHTML = MONTHS.map((m, k) => { const a = access(k);
+    return `<button type="button" data-m="${k}" class="${a === "open" ? "open" : "lock"}${k === st.m ? " on" : ""}" aria-pressed="${k === st.m}">${a === "open" ? m.pic : "🔒"} ${m.s}</button>`; }).join("");
+  const up = $("upsell");
+  if (yearly()) { up.hidden = true; return; }
+  up.hidden = false;
+  up.innerHTML = `⭐ <b>Whole year: $49</b>, a new deck every month. <a href="${SHOP}" target="_blank" rel="noopener">Save $23 in our Etsy shop</a>.`;
+}
+$("months").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return;
+  st.m = +b.dataset.m; st.i = 0; save(); show(); b.scrollIntoView?.({inline: "nearest", block: "nearest"}); });
+$("closed").addEventListener("click", e => { if (e.target.closest("[data-code]")) openUnlock(true); });
+async function addCode(raw) {
+  const c = norm(raw); if (!c) return false;
+  const u = await unlock([c]); if (!u.good.length) return false;
+  if (!st.codes.includes(c)) st.codes.push(c);
+  ACC = await unlock(st.codes);
+  const own = Object.keys(u.eds).filter(e => u.eds[e].via === "month");
+  if (own.length) st.m = +own[0].slice(5) - 1;
+  else if (u.pending.length) st.m = +u.pending[0].slice(5) - 1;
+  else if (access(st.m) !== "open") st.m = 0;
+  save(); return true;
+}
+function openUnlock(back) { $("codeIn").value = ""; $("codeErr").textContent = ""; $("codeBack").hidden = !back; $("setup").hidden = true; $("unlock").hidden = false; }
+$("codeBack").addEventListener("click", () => { $("unlock").hidden = true; });
+$("addCode").addEventListener("click", () => openUnlock(true));
+$("unlockForm").addEventListener("submit", async e => { e.preventDefault();
+  $("codeErr").textContent = "Checking…";
+  let ok = false;
+  try { ok = await addCode($("codeIn").value); } catch (err) { $("codeErr").textContent = "Couldn't reach the flash cards. Check the internet connection and try again."; return; }
+  if (!ok) { $("codeErr").textContent = "That code doesn't match. Check the letters in your PDF and try again."; return; }
+  $("unlock").hidden = true; toast("🔓 Unlocked!");
+  if (st.name && st.age) show(); else openSetup(); });
+function cur() { return Math.round(deck.scrollLeft / deck.clientWidth); }
+function go(k, how = "smooth") {
+  k = Math.max(0, Math.min(C.length - 1, k));
+  deck.children[k]?.scrollIntoView({behavior: how, block: "nearest", inline: "center"});
+  mark(k);
+}
+function mark(k) {
+  st.i = k; save();
+  $("count").textContent = `${k + 1} / ${C.length}`;
+  $("prev").disabled = k === 0; $("next").disabled = k === C.length - 1;
+  [...$("dots").children].forEach((d, j) => { d.classList.toggle("on", j === k); d.classList.toggle("seen", seen().includes(j)); });
+}
+let sT; deck.addEventListener("scroll", () => { clearTimeout(sT); sT = setTimeout(() => {
+  const k = cur(); if (k !== st.i) { deck.querySelectorAll(".card.flip").forEach(c => c.classList.remove("flip")); mark(k); }
+}, 120); });
+function lines(k) {
+  const c = C[k], t = tier(st.age), two = c[st.l2];
+  return t === "w" ? [["en", c.en.w], [st.l2, two.w]] : [["en", c.en.w], [st.l2, two.w], [st.l2, two[t]]];
+}
+deck.addEventListener("click", e => {
+  const card = e.target.closest(".card"); if (!card) return;
+  const k = +card.dataset.k;
+  card.classList.toggle("flip");
+  if (card.classList.contains("flip")) {
+    speak(lines(k));
+    if (!seen().includes(k)) {
+      seen().push(k); save();
+      card.querySelector(".done").textContent = "⭐"; mark(k);
+      if (seen().length === C.length) toast(`🎉 Bravo ${st.name}! You learned all ${C.length} winter words!`);
+    }
+  } else speak([["en", C[k].en.w]]);
+});
+deck.addEventListener("keydown", e => {
+  if ((e.key === "Enter" || e.key === " ") && e.target.classList.contains("card")) { e.preventDefault(); e.target.click(); }
+});
+$("prev").addEventListener("click", () => go(st.i - 1));
+$("next").addEventListener("click", () => go(st.i + 1));
+$("dots").addEventListener("click", e => { const b = e.target.closest("button"); if (b) go(+b.dataset.k); });
+$("hearBtn").addEventListener("click", () => speak(lines(st.i)));
+addEventListener("keydown", e => {
+  if (!$("setup").hidden || !$("unlock").hidden) return;
+  if (e.key === "ArrowLeft") go(st.i - 1);
+  if (e.key === "ArrowRight") go(st.i + 1);
+});
+addEventListener("resize", () => go(st.i, "auto"));
+
+let tT; function toast(msg) { const t = $("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(tT); tT = setTimeout(() => t.classList.remove("show"), 3500); }
+
+/* ---------- Falling snow ---------- */
+const cv = $("sky"), cx = cv.getContext("2d");
+let flakes = [];
+function size() { cv.width = innerWidth * devicePixelRatio; cv.height = innerHeight * devicePixelRatio;
+  flakes = Array.from({length: Math.min(90, Math.round(innerWidth / 9))}, () => ({x: Math.random() * cv.width, y: Math.random() * cv.height, r: (1 + Math.random() * 2.4) * devicePixelRatio, s: .3 + Math.random() * .8, w: Math.random() * 6})); }
+size(); addEventListener("resize", size);
+const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+function snow() {
+  cx.clearRect(0, 0, cv.width, cv.height); cx.fillStyle = "rgba(255,255,255,.8)";
+  for (const f of flakes) {
+    if (!still) { f.y += f.s * devicePixelRatio; f.w += .01; f.x += Math.sin(f.w) * .4; if (f.y > cv.height) { f.y = -5; f.x = Math.random() * cv.width; } }
+    cx.beginPath(); cx.arc(f.x, f.y, f.r, 0, 7); cx.fill();
+  }
+  if (!still) requestAnimationFrame(snow);
+}
+snow();
+
+/* ---------- Start ---------- */
+(async () => {
+  if (!(window.crypto && crypto.subtle)) { openUnlock(false); $("codeErr").textContent = "This browser is too old to open the flash cards. Please update it, or try Safari or Chrome."; return; }
+  // A link from the buyer's PDF carries the code: #unlock=CODE
+  const hc = norm(new URLSearchParams(location.hash.slice(1)).get("unlock"));
+  if (hc) { history.replaceState(null, "", location.pathname + location.search); try { await addCode(hc); } catch (e) {} }
+  try { ACC = await unlock(st.codes); } catch (e) { openUnlock(false); $("codeErr").textContent = "Couldn't reach the flash cards. Check the internet connection, then reload the page."; return; }
+  if (ACC.good.length !== st.codes.length) { st.codes = ACC.good; save(); }
+  if (!st.codes.length) openUnlock(false);
+  else if (st.name && st.age) show(); else openSetup();
+})();
+}
+</script>
+</body>
+</html>
