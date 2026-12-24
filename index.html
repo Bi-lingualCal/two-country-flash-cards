@@ -258,6 +258,9 @@ const dayName = t => t.toLocaleDateString("en-US", {weekday: "long"});
 const dayMonth = t => t.toLocaleDateString("en-US", {month: "long", day: "numeric"});
 const yearly = () => ACC.year;
 const SHOP = "https://www.etsy.com/shop/BilingualCalendar";
+const YEAR_LISTING = "https://www.etsy.com/listing/4647982247";
+// Monthly listings by edition. A month without one links to the shop.
+const MONTH_LISTING = {"2027-01": "https://www.etsy.com/listing/4647979721"};
 async function loadMonth(m) {
   const M = MONTHS[m], e = ACC.eds[edOf(m)];
   if (M.cards || !e || access(m) !== "open") return;
@@ -390,7 +393,7 @@ function render() {
   if (!ready) {
     const t = today(), started = t.y > 2027 || (t.y === 2027 && t.m >= st.m);
     $("closed").innerHTML = `<div class="pic" aria-hidden="true">${a === "buy" ? "🛍️" : "🔒"}</div><h2>${esc(M.n)}</h2>` +
-      (a === "buy" ? `<p>The ${esc(M.n)} cards are a separate monthly edition: $6, or the whole year for $49.</p><a class="try" href="${SHOP}" target="_blank" rel="noopener">Visit our Etsy shop</a><button class="try" type="button" data-code>🔑 I have a code</button>`
+      (a === "buy" ? `<p>The ${esc(M.n)} cards are a separate monthly edition: $6, or the whole year for $49.</p><a class="try" href="${MONTH_LISTING[edOf(st.m)] || SHOP}" target="_blank" rel="noopener">${MONTH_LISTING[edOf(st.m)] ? `Get ${M.n} on Etsy` : "Visit our Etsy shop"}</a><button class="try" type="button" data-code>🔑 I have a code</button>`
        : started ? `<p>These cards are being made. They'll appear here soon. Check back in a day or two!</p>`
        : `<p>New cards open on ${esc(M.n)} 1. One month at a time, so there's time to learn every word.</p>`);
     $("foot").textContent = "Developed in Claude";
@@ -434,7 +437,7 @@ function renderMonths() {
   const up = $("upsell");
   if (yearly()) { up.hidden = true; return; }
   up.hidden = false;
-  up.innerHTML = `⭐ <b>Whole year: $49</b>, a new deck every month. <a href="${SHOP}" target="_blank" rel="noopener">Save $23 in our Etsy shop</a>.`;
+  up.innerHTML = `⭐ <b>Whole year: $49</b>, a new deck every month. <a href="${YEAR_LISTING}" target="_blank" rel="noopener">Save $23 with the Year Pass</a>.`;
 }
 $("months").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return;
   st.m = +b.dataset.m; st.i = 0; save(); show(); b.scrollIntoView?.({inline: "nearest", block: "nearest"}); });
