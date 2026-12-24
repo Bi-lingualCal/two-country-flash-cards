@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Two-Country Flash Cards</title>
-<meta name="claude:search" content="Bilingual picture flash cards for children ages 1 to 10, in English plus French, Spanish, German or Italian. A grown-up enters the child's name, age and second language, then the child taps each picture card to flip it and hear the word read aloud in both languages. Winter-themed January edition with snowy night colors, candy-stripe borders and big rounded cards, like a language-learning flash card app.">
+<meta name="claude:search" content="Bilingual picture flash cards for children ages 1 to 10, in English plus French, Spanish, German or Italian. A grown-up enters the child's name, age and second language, then the child taps each picture card to flip it and hear the word read aloud in both languages. One card for every day of the month, with new cards every Saturday. Snowy night colors, candy-stripe borders and big rounded cards, like a language-learning flash card app.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700&family=Fredoka:wght@600&display=swap">
 <style>
@@ -36,7 +36,7 @@ h1{font:600 clamp(2rem,8vw,3.2rem)/1.05 var(--display);margin:0;color:var(--gold
     <span class="pill" id="edition"></span>
   </div>
   <header>
-    <h1 id="title">Winter Words</h1>
+    <h1 id="title">Flash Cards</h1>
     <p class="hello" id="hello">Tap a card to flip it!</p>
   </header>
 <style>
@@ -84,16 +84,24 @@ h1{font:600 clamp(2rem,8vw,3.2rem)/1.05 var(--display);margin:0;color:var(--gold
 .flag.es{background:linear-gradient(180deg,#c60b1e 25%,#ffc400 25% 75%,#c60b1e 75%)}
 .flag.de{background:linear-gradient(180deg,#000 33.3%,#dd0000 33.3% 66.6%,#ffce00 66.6%)}
 .flag.it{background:linear-gradient(90deg,#009246 33.3%,#fff 33.3% 66.6%,#ce2b37 66.6%)}
+.day{font:700 .95rem var(--body);color:var(--muted);margin:0;text-wrap:balance}
+.fresh{position:absolute;top:12px;left:14px;font:800 .85rem var(--round);color:#fff;background:#b5262f;border-radius:999px;padding:2px 10px}
+.card.later{cursor:default}
+.later .face{color:var(--snow);background:repeating-linear-gradient(45deg,rgba(255,255,255,.07) 0 12px,transparent 12px 24px) padding-box,linear-gradient(#24508f,#173462) padding-box,repeating-linear-gradient(45deg,var(--gold) 0 14px,#fff 14px 28px) border-box}
+.later .word{color:var(--gold)}
+.later .day{color:#e6eefc;font-size:1.1rem}
 .done{position:absolute;top:10px;right:14px;font-size:1.4rem}
 .nav{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap}
 .arrow{width:52px;height:52px;border-radius:50%;border:0;background:var(--cream);color:var(--ink);font:800 1.5rem var(--round);cursor:pointer;box-shadow:0 0 0 3px var(--gold)}
 .arrow:disabled{opacity:.35;cursor:default}
+.hear:disabled{opacity:.35;cursor:default}
 .hear{font:800 1.05rem var(--round);border:0;border-radius:999px;padding:10px 20px;min-height:48px;cursor:pointer;background:var(--gold);color:var(--ink)}
 .count{font:800 1.05rem var(--round);color:var(--snow);min-width:5.5em;text-align:center}
 .dots{display:flex;flex-wrap:wrap;justify-content:center;gap:7px}
 .dots button{width:30px;height:30px;border-radius:50%;border:0;padding:0;font-size:.95rem;cursor:pointer;background:rgba(255,255,255,.16);line-height:1}
 .dots button.seen{background:rgba(243,197,82,.35)}
-.dots button.on{box-shadow:0 0 0 3px var(--gold);background:var(--cream)}
+.dots button.later{font:700 .8rem var(--body);color:#c9d6ee}
+.dots button.on{box-shadow:0 0 0 3px var(--gold);background:var(--cream);color:var(--ink)}
 .foot{text-align:center;font-size:.85rem;color:#c9d6ee;margin:6px 0 0}
 .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translate(-50%,30px);opacity:0;transition:.3s;pointer-events:none;background:var(--cream);color:var(--ink);font-weight:700;padding:12px 20px;border-radius:14px;z-index:30;text-align:center;max-width:calc(100% - 32px);box-shadow:0 0 0 3px var(--gold),0 10px 30px rgba(0,0,0,.4)}
 .toast.show{transform:translate(-50%,0);opacity:1}
@@ -141,7 +149,7 @@ input[type=text]:focus{outline:3px solid var(--gold);border-color:var(--gold)}
     <p class="lead">Type the unlock code from the PDF you downloaded from Etsy.</p>
     <label class="big" for="codeIn">Unlock code</label>
     <input type="text" id="codeIn" maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="JAN27-XXXX-XXXX">
-    <p class="hint">A yearly code opens a new month of cards on the 1st of every month in 2027. A monthly code opens that month's cards.</p>
+    <p class="hint">A yearly code opens a new month of cards on the 1st of every month in 2027. A monthly code opens that month's cards. New cards turn over every Saturday.</p>
     <p class="err" id="codeErr" role="alert"></p>
     <button class="go" type="submit">Unlock 🔑</button>
     <button class="try" id="codeBack" type="button" hidden>Back to the cards</button>
@@ -154,7 +162,7 @@ input[type=text]:focus{outline:3px solid var(--gold);border-color:var(--gold)}
     <label class="big" for="nameIn">Child's first name</label>
     <input type="text" id="nameIn" maxlength="24" autocomplete="off" placeholder="First name">
     <fieldset><legend>Age</legend><div class="chips" id="ageChips"></div>
-      <p class="hint" id="ageHint">Ages 1–3 see single words. Ages 4–6 get short phrases. Ages 7–10 get full sentences.</p></fieldset>
+      <p class="hint" id="ageHint">Every age from 1 to 10 has its own word for each day.</p></fieldset>
     <fieldset><legend>Second language (English is always there)</legend><div class="chips">
       <label><input type="radio" name="l2" value="fr" checked><span><span class="flag fr"></span>Français</span></label>
       <label><input type="radio" name="l2" value="es"><span><span class="flag es"></span>Español</span></label>
@@ -173,21 +181,20 @@ input[type=text]:focus{outline:3px solid var(--gold);border-color:var(--gold)}
 
 <script>
 {
+// "try" is the setup screen's Try button; build.py records the same lines (TRY)
 const LANG = {
-  en:{name:"English",tag:"en-US",tap:"Tap to flip!"},
-  fr:{name:"Français",tag:"fr-FR",color:"#0055a4",title:"Les mots d'hiver",hi:n=>`Bonjour ${n} !`},
-  es:{name:"Español",tag:"es-ES",color:"#c60b1e",title:"Palabras de invierno",hi:n=>`¡Hola, ${n}!`},
-  de:{name:"Deutsch",tag:"de-DE",color:"#dd0000",title:"Winterwörter",hi:n=>`Hallo ${n}!`},
-  it:{name:"Italiano",tag:"it-IT",color:"#009246",title:"Parole d'inverno",hi:n=>`Ciao ${n}!`}
+  en:{name:"English",tag:"en-US",try:"Hello! Let's learn some new words."},
+  fr:{name:"Français",tag:"fr-FR",color:"#0055a4",try:"Apprenons de nouveaux mots !",words:"Les mots",mon:["de janvier","de février","de mars","d'avril","de mai","de juin","de juillet","d'août","de septembre","d'octobre","de novembre","de décembre"],hi:n=>`Bonjour ${n} !`},
+  es:{name:"Español",tag:"es-ES",color:"#c60b1e",try:"¡Vamos a aprender palabras nuevas!",words:"Palabras",mon:["de enero","de febrero","de marzo","de abril","de mayo","de junio","de julio","de agosto","de septiembre","de octubre","de noviembre","de diciembre"],hi:n=>`¡Hola, ${n}!`},
+  de:{name:"Deutsch",tag:"de-DE",color:"#dd0000",try:"Lass uns neue Wörter lernen!",words:"Wörter",mon:["im Januar","im Februar","im März","im April","im Mai","im Juni","im Juli","im August","im September","im Oktober","im November","im Dezember"],hi:n=>`Hallo ${n}!`},
+  it:{name:"Italiano",tag:"it-IT",color:"#009246",try:"Impariamo parole nuove!",words:"Parole",mon:["di gennaio","di febbraio","di marzo","di aprile","di maggio","di giugno","di luglio","di agosto","di settembre","di ottobre","di novembre","di dicembre"],hi:n=>`Ciao ${n}!`}
 };
 const KEY = "tcfc-2027";
-/* ---------- Months of 2027. Only January has cards so far; the themes after it are suggestions. ---------- */
+/* ---------- Months of 2027 ---------- */
 const MONTHS = [
-  ["Jan","January","Winter","❄️"],["Feb","February","Feelings","💛"],["Mar","March","Weather","🌦️"],
-  ["Apr","April","Animals","🐰"],["May","May","Garden and bugs","🐞"],["Jun","June","At the beach","🏖️"],
-  ["Jul","July","Food","🍉"],["Aug","August","Camping","⛺"],["Sep","September","School","🎒"],
-  ["Oct","October","Fall","🍂"],["Nov","November","Family","👨‍👩‍👧"],["Dec","December","Holidays","🎁"]
-].map(([s, n, theme, pic, cards]) => ({s, n, theme, pic, cards}));
+  ["Jan","January","❄️"],["Feb","February","💛"],["Mar","March","🌦️"],["Apr","April","🐰"],["May","May","🐞"],["Jun","June","🏖️"],
+  ["Jul","July","🍉"],["Aug","August","⛺"],["Sep","September","🎒"],["Oct","October","🍂"],["Nov","November","🦃"],["Dec","December","🎁"]
+].map(([s, n, pic]) => ({s, n, pic, cards: null}));
 let C = [];
 /* ---------- Unlock codes, the same method as the Two-Country Calendar.
    keys.json lists, for each code, that month's content key locked with the code (PBKDF2 + AES-GCM).
@@ -240,6 +247,15 @@ function access(m) {
   if (ACC.year || ACC.pending.includes(edOf(m))) return "soon";
   return "buy";
 }
+/* ---------- New cards every Saturday ----------
+   Day d's card turns over on the first Saturday on or after it. Days after the month's last Saturday turn over on the last day. */
+function opens(m, d) {
+  const last = new Date(2027, m + 1, 0).getDate(), sat = d + 6 - new Date(2027, m, d).getDay();
+  return new Date(2027, m, Math.min(sat, last));
+}
+const isOpen = (m, d) => new Date() >= opens(m, d);
+const dayName = t => t.toLocaleDateString("en-US", {weekday: "long"});
+const dayMonth = t => t.toLocaleDateString("en-US", {month: "long", day: "numeric"});
 const yearly = () => ACC.year;
 const SHOP = "https://www.etsy.com/shop/BilingualCalendar";
 async function loadMonth(m) {
@@ -249,13 +265,12 @@ async function loadMonth(m) {
 }
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const tier = age => age <= 3 ? "w" : age <= 6 ? "p" : "s";
 
-let st = {name:"", age:0, l2:"fr", vEn:"", v2:"", i:0, m:0, codes:[], seenBy:{}};
+let st = {name:"", age:0, l2:"fr", vEn:"", v2:"", i:0, m:0, codes:[], stars:{}};
 try { Object.assign(st, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) {}
 const hot = window.claude?.hot;
 if (hot?.data) Object.assign(st, hot.data);
-const seen = () => (st.seenBy[st.m] ||= []);
+const seen = () => (st.stars[st.m] ||= []);
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
 hot?.snapshot?.(() => st);
 
@@ -286,7 +301,7 @@ function pickVoice(code, chosen) {
   return list.find(v => v.name === chosen) || list[0] || null;
 }
 /* Studio recordings (Google Chirp 3 HD), same format as the calendar:
-   audio/jan-fr.json maps "fr|la neige" to a base64 MP3. A line with a recording plays it;
+   audio/2027-01/fr.bin maps "fr|la neige" to a base64 MP3. A line with a recording plays it;
    any line without one falls back to the device's own voice. */
 const REC = {};
 function loadRec(l) {
@@ -343,7 +358,7 @@ document.querySelectorAll(".try").forEach(b => b.addEventListener("click", () =>
   const code = b.dataset.l === "en" ? "en" : form2();
   const keep = [st.vEn, st.v2, st.l2];
   st.vEn = $("voiceEn").value; st.v2 = $("voice2").value; st.l2 = form2();
-  speak([[code, code === "en" ? "Hello! Let's learn some winter words." : LANG[code].title]]);
+  speak([[code, LANG[code].try]]);
   [st.vEn, st.v2, st.l2] = keep;
 }));
 $("setupForm").addEventListener("submit", e => {
@@ -352,55 +367,65 @@ $("setupForm").addEventListener("submit", e => {
   if (!name) { $("setupErr").textContent = "Please type the child's first name."; $("nameIn").focus(); return; }
   if (!age) { $("setupErr").textContent = "Please pick an age."; return; }
   $("setupErr").textContent = "";
-  const changed = form2() !== st.l2 || tier(age) !== tier(st.age || age);
+  const changed = form2() !== st.l2 || age !== st.age;
   Object.assign(st, {name, age, l2: form2(), vEn: $("voiceEn").value, v2: $("voice2").value});
-  if (changed) st.seenBy = {};
+  if (changed) st.stars = {};
   save(); $("setup").hidden = true; show();
 });
 $("gearBtn").addEventListener("click", openSetup);
 
 /* ---------- Deck ---------- */
 const deck = $("deck");
+let drawn = "";
 async function show() { await loadMonth(st.m); render(); }
 function render() {
-  const L = LANG[st.l2], t = tier(st.age);
+  const L = LANG[st.l2];
   document.documentElement.style.setProperty("--l2c", L.color);
   const M = MONTHS[st.m];
   renderMonths();
-  $("edition").textContent = `${M.n} 2027 · ${M.theme}`;
-  $("title").textContent = st.m === 0 ? `Winter Words · ${L.title}` : `${M.theme} words`;
+  $("edition").textContent = `${M.n} 2027`;
+  $("title").textContent = `${M.n} Words · ${L.words} ${L.mon[st.m]}`;
   const a = access(st.m), ready = a === "open" && M.cards;
   $("play").hidden = !ready; $("closed").hidden = !!ready;
   if (!ready) {
     const t = today(), started = t.y > 2027 || (t.y === 2027 && t.m >= st.m);
-    $("closed").innerHTML = `<div class="pic" aria-hidden="true">${a === "buy" ? "🛍️" : "🔒"}</div><h2>${esc(M.n)}: ${esc(M.theme)}</h2>` +
+    $("closed").innerHTML = `<div class="pic" aria-hidden="true">${a === "buy" ? "🛍️" : "🔒"}</div><h2>${esc(M.n)}</h2>` +
       (a === "buy" ? `<p>The ${esc(M.n)} cards are a separate monthly edition: $6, or the whole year for $49.</p><a class="try" href="${SHOP}" target="_blank" rel="noopener">Visit our Etsy shop</a><button class="try" type="button" data-code>🔑 I have a code</button>`
        : started ? `<p>These cards are being made. They'll appear here soon. Check back in a day or two!</p>`
        : `<p>New cards open on ${esc(M.n)} 1. One month at a time, so there's time to learn every word.</p>`);
     $("foot").textContent = "Developed in Claude";
     return;
   }
-  $("foot").textContent = `${M.n} edition · ${C.length} ${M.theme.toLowerCase()} cards · Developed in Claude`;
-  $("hello").textContent = `${L.hi(st.name)} Hi ${st.name}! Tap a card to flip it.`;
-  C = M.cards;
+  C = M.cards.map(c => ({...c, w: c.words[st.age], at: opens(st.m, c.day), open: isOpen(st.m, c.day)}));
+  drawn = new Date().toDateString();
+  const next = C.find(c => !c.open), lastAt = Math.max(...C.filter(c => c.open).map(c => +c.at));
+  $("foot").textContent = `${M.n} edition · ${C.length} cards, one for every day · New cards every Saturday · Developed in Claude`;
+  $("hello").textContent = `${L.hi(st.name)} Hi ${st.name}! ` + (!next ? "Tap a card to flip it." :
+    `${C[0].open ? "Tap a card to flip it. New" : "Your first"} cards come on ${dayName(next.at)}, ${dayMonth(next.at)}.`);
   deck.innerHTML = C.map((c, k) => {
-    const en = c.en, two = c[st.l2];
-    const extra = t === "w" ? "" :
-      `<p class="say" lang="${st.l2}">${esc(two[t])}</p><p class="say en" lang="en">${esc(en[t])}</p>`;
-    return `<div class="slide" data-k="${k}"><div class="card" role="button" tabindex="0" data-k="${k}" aria-label="Card ${k + 1}: ${esc(en.w)}. Tap to flip.">
-      <div class="face front"><span class="done" aria-hidden="true">${seen().includes(k) ? "⭐" : ""}</span>
+    const date = dayMonth(new Date(2027, st.m, c.day)), en = c.w.en, two = c.w[st.l2];
+    if (!c.open) return `<div class="slide" data-k="${k}"><div class="card later" tabindex="0" role="button" aria-disabled="true" data-k="${k}" aria-label="Card for ${date}. Coming ${dayName(c.at)}, ${dayMonth(c.at)}.">
+      <div class="face"><div class="pic" aria-hidden="true">🎁</div>
+        <p class="word">Coming ${dayName(c.at)}</p><p class="day">${dayMonth(c.at)}</p></div>
+    </div></div>`;
+    const star = seen().includes(k), fresh = next && +c.at === lastAt && !star;
+    return `<div class="slide" data-k="${k}"><div class="card" role="button" tabindex="0" data-k="${k}" aria-label="Card for ${date}: ${esc(en)}. Tap to flip.">
+      <div class="face front">${fresh ? '<span class="fresh">New!</span>' : ""}<span class="done" aria-hidden="true">${star ? "⭐" : ""}</span>
         <div class="pic" aria-hidden="true">${c.pic}</div>
         <span class="lab"><span class="flag us"></span>English</span>
-        <p class="word" lang="en">${esc(en.w)}</p>
+        <p class="word" lang="en">${esc(en)}</p>
+        <p class="day">${date} · ${esc(c.title.en)}</p>
         <span class="tap">👆 Tap to flip!</span></div>
       <div class="face back">
         <div class="pic" aria-hidden="true" style="font-size:clamp(3.5rem,18vw,5.5rem)">${c.pic}</div>
         <span class="lab"><span class="flag ${st.l2}"></span>${esc(L.name)}</span>
-        <p class="word" lang="${st.l2}">${esc(two.w)}</p>${extra}</div>
+        <p class="word" lang="${st.l2}">${esc(two)}</p>
+        <p class="day" lang="${st.l2}">${esc(c.title[st.l2])}</p></div>
     </div></div>`;
   }).join("");
-  $("dots").innerHTML = C.map((c, k) =>
-    `<button type="button" data-k="${k}" aria-label="Go to card ${k + 1}">${c.pic}</button>`).join("");
+  $("dots").innerHTML = C.map((c, k) => c.open
+    ? `<button type="button" data-k="${k}" aria-label="Go to card ${k + 1}">${c.pic}</button>`
+    : `<button type="button" class="later" data-k="${k}" aria-label="Go to card ${k + 1}, coming ${dayMonth(c.at)}">${c.day}</button>`).join("");
   requestAnimationFrame(() => go(st.i || 0, "auto"));
 }
 function renderMonths() {
@@ -445,27 +470,28 @@ function mark(k) {
   st.i = k; save();
   $("count").textContent = `${k + 1} / ${C.length}`;
   $("prev").disabled = k === 0; $("next").disabled = k === C.length - 1;
+  $("hearBtn").disabled = !C[k]?.open;
   [...$("dots").children].forEach((d, j) => { d.classList.toggle("on", j === k); d.classList.toggle("seen", seen().includes(j)); });
 }
 let sT; deck.addEventListener("scroll", () => { clearTimeout(sT); sT = setTimeout(() => {
   const k = cur(); if (k !== st.i) { deck.querySelectorAll(".card.flip").forEach(c => c.classList.remove("flip")); mark(k); }
 }, 120); });
-function lines(k) {
-  const c = C[k], t = tier(st.age), two = c[st.l2];
-  return t === "w" ? [["en", c.en.w], [st.l2, two.w]] : [["en", c.en.w], [st.l2, two.w], [st.l2, two[t]]];
-}
+const lines = k => [["en", C[k].w.en], [st.l2, C[k].w[st.l2]]];
 deck.addEventListener("click", e => {
   const card = e.target.closest(".card"); if (!card) return;
-  const k = +card.dataset.k;
+  const k = +card.dataset.k, c = C[k];
+  if (!c.open) { toast(`This card turns over on ${dayName(c.at)}, ${dayMonth(c.at)}.`); return; }
   card.classList.toggle("flip");
   if (card.classList.contains("flip")) {
     speak(lines(k));
     if (!seen().includes(k)) {
       seen().push(k); save();
-      card.querySelector(".done").textContent = "⭐"; mark(k);
-      if (seen().length === C.length) toast(`🎉 Bravo ${st.name}! You learned all ${C.length} winter words!`);
+      card.querySelector(".done").textContent = "⭐"; card.querySelector(".fresh")?.remove(); mark(k);
+      const open = C.filter(c => c.open).length;
+      if (seen().length === C.length) toast(`🎉 Bravo ${st.name}! You learned all ${C.length} ${MONTHS[st.m].n} words!`);
+      else if (seen().length === open) toast(`🎉 Bravo ${st.name}! You know every word so far. More cards are coming!`);
     }
-  } else speak([["en", C[k].en.w]]);
+  } else speak([["en", c.w.en]]);
 });
 deck.addEventListener("keydown", e => {
   if ((e.key === "Enter" || e.key === " ") && e.target.classList.contains("card")) { e.preventDefault(); e.target.click(); }
@@ -480,6 +506,8 @@ addEventListener("keydown", e => {
   if (e.key === "ArrowRight") go(st.i + 1);
 });
 addEventListener("resize", () => go(st.i, "auto"));
+// Left open overnight? Turn over the new cards when someone comes back to it.
+document.addEventListener("visibilitychange", () => { if (!document.hidden && drawn && drawn !== new Date().toDateString()) show(); });
 
 let tT; function toast(msg) { const t = $("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(tT); tT = setTimeout(() => t.classList.remove("show"), 3500); }
 
