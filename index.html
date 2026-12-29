@@ -74,6 +74,8 @@ h1{font:600 clamp(2rem,8vw,3.2rem)/1.05 var(--display);margin:0;color:var(--gold
 @keyframes wig{30%{transform:rotate(-8deg) scale(1.08)}60%{transform:rotate(8deg) scale(1.08)}}
 .lab{font:800 .9rem var(--round);color:#7a4a1d;background:#f6ead2;border-radius:999px;padding:2px 12px;display:inline-flex;align-items:center;gap:6px}
 .word{font:800 clamp(2rem,9vw,2.9rem)/1.05 var(--round);color:#3a2a1a;margin:0;text-wrap:balance}
+.word.phrase{font-size:clamp(1.7rem,7.6vw,2.4rem);line-height:1.12}
+.word.sentence{font-size:clamp(1.4rem,6.2vw,2rem);line-height:1.2}
 .say{font-size:clamp(1rem,4.2vw,1.25rem);line-height:1.35;margin:0;color:#3a2a1a;font-weight:700;max-width:22em}
 .say.en{font-size:.95rem;font-weight:400;font-style:italic;color:var(--muted)}
 .tap{font:700 .9rem var(--body);color:var(--muted)}
@@ -162,13 +164,13 @@ input[type=text]:focus{outline:3px solid var(--gold);border-color:var(--gold)}
     <label class="big" for="nameIn">Child's first name</label>
     <input type="text" id="nameIn" maxlength="24" autocomplete="off" placeholder="First name">
     <fieldset><legend>Age</legend><div class="chips" id="ageChips"></div>
-      <p class="hint" id="ageHint">Every age from 1 to 10 has its own word for each day.</p></fieldset>
+      <p class="hint" id="ageHint">Every age has its own card for each day: a word for ages 1 to 4, a short phrase for ages 5 to 7, a short sentence for ages 8 to 10.</p></fieldset>
     <fieldset><legend>Second language (English is always there)</legend><div class="chips">
       <label><input type="radio" name="l2" value="fr" checked><span><span class="flag fr"></span>Français</span></label>
       <label><input type="radio" name="l2" value="es"><span><span class="flag es"></span>Español</span></label>
       <label><input type="radio" name="l2" value="de"><span><span class="flag de"></span>Deutsch</span></label>
       <label><input type="radio" name="l2" value="it"><span><span class="flag it"></span>Italiano</span></label>
-    </div><p class="hint">The front shows the picture and the English word. Tap to flip and see it in the second language.</p></fieldset>
+    </div><p class="hint">The front shows the picture and the English. Tap to flip and see it in the second language.</p></fieldset>
     <fieldset><legend>Read-aloud voices on this device</legend>
       <div class="vrow"><label for="voiceEn">English</label><select id="voiceEn"></select><button type="button" class="try" data-l="en">▶ Try</button></div>
       <div class="vrow"><label for="voice2" id="voice2Label">Français</label><select id="voice2"></select><button type="button" class="try" data-l="2">▶ Try</button></div>
@@ -189,6 +191,10 @@ const LANG = {
   de:{name:"Deutsch",tag:"de-DE",color:"#dd0000",try:"Lass uns neue Wörter lernen!",words:"Wörter",mon:["im Januar","im Februar","im März","im April","im Mai","im Juni","im Juli","im August","im September","im Oktober","im November","im Dezember"],hi:n=>`Hallo ${n}!`},
   it:{name:"Italiano",tag:"it-IT",color:"#009246",try:"Impariamo parole nuove!",words:"Parole",mon:["di gennaio","di febbraio","di marzo","di aprile","di maggio","di giugno","di luglio","di agosto","di settembre","di ottobre","di novembre","di dicembre"],hi:n=>`Ciao ${n}!`}
 };
+// Ages 5 to 7 get a phrase and ages 8 to 10 a sentence instead of a word (the card's "kind"; without it, a word).
+const THING = {word: ["Words", "word", "words"], phrase: ["Phrases", "phrase", "phrases"], sentence: ["Sentences", "sentence", "sentences"]};
+const HEADS = {phrase: {fr: "Les expressions", es: "Expresiones", de: "Ausdrücke", it: "Espressioni"}, sentence: {fr: "Les phrases", es: "Frases", de: "Sätze", it: "Frasi"}};
+const kindOf = () => C[0]?.kind || "word";
 const KEY = "tcfc-2027";
 /* ---------- Months of 2027 ---------- */
 const MONTHS = [
@@ -387,19 +393,20 @@ function render() {
   const M = MONTHS[st.m];
   renderMonths();
   $("edition").textContent = `${M.n} 2027`;
-  $("title").textContent = `${M.n} Words · ${L.words} ${L.mon[st.m]}`;
   const a = access(st.m), ready = a === "open" && M.cards;
+  const kd = ready && M.cards[0].kinds?.[st.age] || "word";
+  $("title").textContent = `${M.n} ${THING[kd][0]} · ${HEADS[kd]?.[st.l2] || L.words} ${L.mon[st.m]}`;
   $("play").hidden = !ready; $("closed").hidden = !!ready;
   if (!ready) {
     const t = today(), started = t.y > 2027 || (t.y === 2027 && t.m >= st.m);
     $("closed").innerHTML = `<div class="pic" aria-hidden="true">${a === "buy" ? "🛍️" : "🔒"}</div><h2>${esc(M.n)}</h2>` +
       (a === "buy" ? `<p>The ${esc(M.n)} cards are a separate monthly edition: $6, or the whole year for $49.</p><a class="try" href="${MONTH_LISTING[edOf(st.m)] || SHOP}" target="_blank" rel="noopener">${MONTH_LISTING[edOf(st.m)] ? `Get ${M.n} on Etsy` : "Visit our Etsy shop"}</a><button class="try" type="button" data-code>🔑 I have a code</button>`
        : started ? `<p>These cards are being made. They'll appear here soon. Check back in a day or two!</p>`
-       : `<p>New cards open on ${esc(M.n)} 1. One month at a time, so there's time to learn every word.</p>`);
+       : `<p>New cards open on ${esc(M.n)} 1. One month at a time, so there's time to learn every card.</p>`);
     $("foot").textContent = "Developed in Claude";
     return;
   }
-  C = M.cards.map(c => ({...c, w: c.words[st.age], at: opens(st.m, c.day), open: isOpen(st.m, c.day)}));
+  C = M.cards.map(c => ({...c, w: c.words[st.age], kind: c.kinds?.[st.age] || "word", at: opens(st.m, c.day), open: isOpen(st.m, c.day)}));
   drawn = new Date().toDateString();
   const next = C.find(c => !c.open), lastAt = Math.max(...C.filter(c => c.open).map(c => +c.at));
   $("foot").textContent = `${M.n} edition · ${C.length} cards, one for every day · New cards every Saturday · Developed in Claude`;
@@ -416,13 +423,13 @@ function render() {
       <div class="face front">${fresh ? '<span class="fresh">New!</span>' : ""}<span class="done" aria-hidden="true">${star ? "⭐" : ""}</span>
         <div class="pic" aria-hidden="true">${c.pic}</div>
         <span class="lab"><span class="flag us"></span>English</span>
-        <p class="word" lang="en">${esc(en)}</p>
+        <p class="word ${c.kind}" lang="en">${esc(en)}</p>
         <p class="day">${date} · ${esc(c.title.en)}</p>
         <span class="tap">👆 Tap to flip!</span></div>
       <div class="face back">
         <div class="pic" aria-hidden="true" style="font-size:clamp(3.5rem,18vw,5.5rem)">${c.pic}</div>
         <span class="lab"><span class="flag ${st.l2}"></span>${esc(L.name)}</span>
-        <p class="word" lang="${st.l2}">${esc(two)}</p>
+        <p class="word ${c.kind}" lang="${st.l2}">${esc(two)}</p>
         <p class="day" lang="${st.l2}">${esc(c.title[st.l2])}</p></div>
     </div></div>`;
   }).join("");
@@ -491,8 +498,8 @@ deck.addEventListener("click", e => {
       seen().push(k); save();
       card.querySelector(".done").textContent = "⭐"; card.querySelector(".fresh")?.remove(); mark(k);
       const open = C.filter(c => c.open).length;
-      if (seen().length === C.length) toast(`🎉 Bravo ${st.name}! You learned all ${C.length} ${MONTHS[st.m].n} words!`);
-      else if (seen().length === open) toast(`🎉 Bravo ${st.name}! You know every word so far. More cards are coming!`);
+      if (seen().length === C.length) toast(`🎉 Bravo ${st.name}! You learned all ${C.length} ${MONTHS[st.m].n} ${THING[kindOf()][2]}!`);
+      else if (seen().length === open) toast(`🎉 Bravo ${st.name}! You know every ${THING[kindOf()][1]} so far. More cards are coming!`);
     }
   } else speak([["en", c.w.en]]);
 });
